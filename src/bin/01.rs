@@ -1,26 +1,32 @@
 advent_of_code::solution!(1);
 
 pub fn part_one(input: &str) -> Option<u32> {
-    let mut most_cmn_ids = [(0, 0); 3];
+    let mut most_cmn_ids = [0; 3];
     let mut counter = std::collections::HashMap::new();
 
     input.lines().for_each(|l| {
         let id: u32 = l.parse().expect("invalid line");
-        let count = counter.entry(id).or_default();
-        *count += 1;
+        let count: i32 = {
+            let count = counter.entry(id).or_default();
+            *count += 1;
+            *count
+        };
 
-        if most_cmn_ids[0].1 != id
-            && most_cmn_ids[1].1 != id
-            && most_cmn_ids[2].1 != id
-            && most_cmn_ids[0].0 < *count
+        if most_cmn_ids[0] != id
+            && most_cmn_ids[1] != id
+            && most_cmn_ids[2] != id
+            && (most_cmn_ids[0] == 0
+                || counter
+                    .get(&most_cmn_ids[0])
+                    .is_some_and(|&val| val < count))
         {
-            most_cmn_ids[0] = (*count, id);
+            most_cmn_ids[0] = id;
         }
 
-        most_cmn_ids.sort_unstable_by_key(|p| p.0);
+        most_cmn_ids.sort_unstable_by_key(|id| counter.get(id).unwrap_or(&-1));
     });
 
-    Some(most_cmn_ids[0].1 * most_cmn_ids[1].1 * most_cmn_ids[2].1)
+    Some(most_cmn_ids[0] * most_cmn_ids[1] * most_cmn_ids[2])
 }
 
 pub fn part_two(input: &str) -> Option<u32> {
